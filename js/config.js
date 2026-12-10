@@ -1,0 +1,1 @@
+window.CASE_CONFIG = { apiUrl: "https://YOUR-WORKER.workers.dev" };\n

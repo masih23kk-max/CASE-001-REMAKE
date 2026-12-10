@@ -6,6 +6,9 @@ begin;
 
 create extension if not exists pgcrypto;
 
+create schema if not exists private;
+revoke all on schema private from public, anon;
+
 create table if not exists public.case_rooms (
   id uuid primary key default gen_random_uuid(),
   room_code text not null unique check (room_code ~ '^[A-Z0-9]{5,12}$'),

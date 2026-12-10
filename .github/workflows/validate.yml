@@ -1,0 +1,34 @@
+name: Validate project
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/app.js
+          node --check js/admin.js
+          node --check js/config.example.js
+      - name: Check required project files
+        run: |
+          test -s index.html
+          test -s admin.html
+          test -s css/styles.css
+          test -s supabase/schema.sql
+          test -s supabase/SETUP.md

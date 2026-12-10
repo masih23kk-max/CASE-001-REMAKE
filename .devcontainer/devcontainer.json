@@ -1,0 +1,5 @@
+{
+  "name": "Agent Reach",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "postCreateCommand": "curl -LsSf https://astral.sh/uv/install.sh | sh && $HOME/.local/bin/uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip && $HOME/.local/bin/agent-reach setup && $HOME/.local/bin/agent-reach doctor --text"
+}

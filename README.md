@@ -1,31 +1,26 @@
-# پرونده محرمانه | CASE-001-REMAKE
+# Agent Reach — Codespaces setup
 
-نسخه بازطراحی‌شده بازی آنلاین معمایی «قتل در عمارت آریا».
+This repository is kept as a lightweight launcher for Agent Reach. The setup runs in the Codespaces user's home/tool environment; it does not place Agent Reach inside the project directory.
 
-## معماری
-- رابط کاربری: HTML، CSS و JavaScript
-- سرور پایدار: Cloudflare Workers + Durable Objects
-- میزبانی رابط: GitHub Pages یا Cloudflare Pages
+## Start
 
-هر اتاق روی سرور مستقل نگهداری می‌شود. ادمین فقط از پنل مدیریت وارد می‌شود و بازیکن محسوب نمی‌شود؛ بسته‌شدن مرورگر ادمین نباید اتاق را متوقف کند.
+1. Open this repository in GitHub Codespaces.
+2. Wait for the post-create setup to finish.
+3. In the terminal, run:
 
-## فایل‌های اصلی
-- `backend/worker.js`: API سرور، ورود امن مدیر، مدیریت اتاق‌ها و رأی‌گیری
-- `wrangler.toml`: پیکربندی Worker و Durable Object
-- `js/config.js`: آدرس عمومی API
-- `js/app.js`: رابط بازیکنان متصل به API
-- `js/admin.js`: پنل مدیریت متصل به API
+```bash
+agent-reach doctor --text
+```
 
-## استقرار با یک کلیک
-[شروع استقرار در Cloudflare]( https://deploy.workers.cloudflare.com/?url=https://github.com/masih23kk-max/CASE-001-REMAKE )
+If setup did not run automatically, run:
 
-## راه‌اندازی سرور
-1. Worker را در Cloudflare مستقر کنید.
-2. در Secrets مربوط به Worker دو مقدار تنظیم کنید: `ADMIN_PASSWORD` (رمز ورود پنل مدیر) و `TOKEN_SECRET` (یک مقدار تصادفی طولانی برای امضای نشست مدیر).
-3. پیکربندی Durable Object و migration موجود در `wrangler.toml` را اعمال کنید.
-4. آدرس Worker را در `js/config.js` جایگزین `https://YOUR-WORKER.workers.dev` کنید.
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source "$HOME/.local/bin/env"
+uv tool install https://github.com/Panniantong/Agent-Reach/releases/latest/download/agent-reach.zip
+agent-reach setup
+agent-reach doctor --text
+```
 
-**مهم:** هیچ‌یک از دو مقدار محرمانه را داخل GitHub یا فایل‌های مرورگر قرار ندهید.
+Agent Reach is a command-line tool for supported external sources. Installing it in Codespaces does not connect it directly to ChatGPT; an agent/runtime that can invoke its tools is still required.
 
-## وضعیت
-رابط بازیکن و پنل مدیر به API جدید متصل شده‌اند و کد اولیه سرور نیز اضافه شده است. هنوز Worker مستقر و تست واقعی چنددستگاهی انجام نشده؛ بنابراین بازی هنوز آماده استفاده عمومی نیست. هیچ سرویس پولی یا ارتقای پلن بدون تأیید صریح کاربر فعال نمی‌شود.

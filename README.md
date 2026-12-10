@@ -16,6 +16,9 @@
 - `js/app.js`: رابط بازیکنان متصل به API
 - `js/admin.js`: پنل مدیریت متصل به API
 
+## استقرار با یک کلیک
+[شروع استقرار در Cloudflare]( https://deploy.workers.cloudflare.com/?url=https://github.com/masih23kk-max/CASE-001-REMAKE )
+
 ## راه‌اندازی سرور
 1. Worker را در Cloudflare مستقر کنید.
 2. در Secrets مربوط به Worker دو مقدار تنظیم کنید: `ADMIN_PASSWORD` (رمز ورود پنل مدیر) و `TOKEN_SECRET` (یک مقدار تصادفی طولانی برای امضای نشست مدیر).

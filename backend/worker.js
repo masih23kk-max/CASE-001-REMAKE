@@ -2,6 +2,23 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, authorization", "access-control-allow-methods": "GET,POST,OPTIONS" }
 });
 const code = () => "ARIA" + crypto.randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase();
+const enc = (value) => btoa(String.fromCharCode(...new TextEncoder().encode(value))).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+async function signToken(payload, secret) {
+  const data = enc(JSON.stringify(payload));
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data));
+  return data + "." + btoa(String.fromCharCode(...new Uint8Array(sig))).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+}
+async function isAdmin(request, env) {
+  const token = (request.headers.get("authorization") || "").replace(/^Bearer /, "");
+  const [data, signature] = token.split(".");
+  if (!data || !signature || !env.TOKEN_SECRET) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(env.TOKEN_SECRET), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+  const raw = Uint8Array.from(atob(signature.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((signature.length + 3) % 4)), c => c.charCodeAt(0));
+  const valid = await crypto.subtle.verify("HMAC", key, raw, new TextEncoder().encode(data));
+  if (!valid) return false;
+  try { return JSON.parse(atob(data.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((data.length + 3) % 4))).exp > Date.now(); } catch { return false; }
+}
 
 export default {
   async fetch(request, env) {
@@ -18,7 +35,7 @@ export default {
       const stub = env.ROOMS.get(id);
       const response = await stub.fetch("https://room.internal/init", {
         method: "POST", headers: { "content-type": "application/json", "x-case-admin": "1" },
-        body: JSON.stringify({ roomCode, title: payload.title || "قتل در عمارت آریا", story: payload.story || "", adminSecret: env.ADMIN_SECRET })
+        body: JSON.stringify({ roomCode, title: payload.title || "قتل در عمارت آریا", story: payload.story || "" })
       });
       return new Response(response.body, response);
     }
@@ -27,9 +44,9 @@ export default {
     const roomCode = parts[2].toUpperCase();
     const id = env.ROOMS.idFromName(roomCode);
     const stub = env.ROOMS.get(id);
-    const isAdmin = request.headers.get("authorization") === `Bearer ${env.ADMIN_SECRET}` && !!env.ADMIN_SECRET;
+    const adminAccess = await isAdmin(request, env);
     const forwarded = new Request(request);
-    if (isAdmin) forwarded.headers.set("x-case-admin", "1");
+    if (adminAccess) forwarded.headers.set("x-case-admin", "1");
     return stub.fetch(new Request("https://room.internal/" + parts.slice(3).join("/") + url.search, forwarded));
   }
 };

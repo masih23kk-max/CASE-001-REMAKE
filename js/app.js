@@ -13,6 +13,7 @@
   let activeNickname = "";
   let roomChannel = null;
   let selectedSuspect = null;
+  let currentUserId = null;
 
   const config = window.CASE_CONFIG;
   if (config?.supabaseUrl && config?.publishableKey &&
@@ -45,9 +46,10 @@
   async function ensureSession() {
     const { data: sessionData, error: sessionError } = await client.auth.getSession();
     if (sessionError) throw sessionError;
-    if (sessionData.session) return sessionData.session;
+    if (sessionData.session) { currentUserId = sessionData.session.user.id; return sessionData.session; }
     const { data, error } = await client.auth.signInAnonymously();
     if (error) throw error;
+    currentUserId = data.session.user.id;
     return data.session;
   }
 
@@ -79,7 +81,7 @@
     players.forEach((player) => {
       const chip = element("div", "player-chip");
       const name = element("span", "", player.nickname);
-      const tag = element("small", "", player.user_id === client.auth.getUser ? "شما" : "بازیکن");
+      const tag = element("small", "", player.user_id === currentUserId ? "شما" : "بازیکن");
       const dot = element("i", "online-dot");
       name.prepend(dot);
       chip.append(name, tag);

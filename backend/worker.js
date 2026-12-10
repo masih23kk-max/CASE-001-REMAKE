@@ -93,6 +93,9 @@ export class CaseRoom {
     if (url.pathname === "/state" && method === "GET") {
       return json({ ...room, clues: room.clues.filter(clue => clue.released), votes: undefined });
     }
+    if (url.pathname === "/admin-state" && method === "POST" && admin) {
+      return json({ allClues: room.clues, votes: room.status === "finished" ? room.votes : undefined });
+    }
 
     if (url.pathname === "/join" && method === "POST") {
       const body = await request.json();

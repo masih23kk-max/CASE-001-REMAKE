@@ -1,7 +1,7 @@
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "content-type": "application/json; charset=utf-8", "access-control-allow-origin": "*", "access-control-allow-headers": "content-type, authorization", "access-control-allow-methods": "GET,POST,OPTIONS" }
 });
-const code = () => "ARIA" + crypto.randomUUID().replace(/-/g, "").slice(0, 4).toUpperCase();
+const code = () => "ARIA" + crypto.randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase();
 
 export default {
   async fetch(request, env) {
@@ -17,7 +17,7 @@ export default {
       const id = env.ROOMS.idFromName(roomCode);
       const stub = env.ROOMS.get(id);
       const response = await stub.fetch("https://room.internal/init", {
-        method: "POST", headers: { "content-type": "application/json" },
+        method: "POST", headers: { "content-type": "application/json", "x-case-admin": "1" },
         body: JSON.stringify({ roomCode, title: payload.title || "قتل در عمارت آریا", story: payload.story || "", adminSecret: env.ADMIN_SECRET })
       });
       return new Response(response.body, response);
@@ -42,7 +42,7 @@ export class CaseRoom {
     const url = new URL(request.url);
     const method = request.method;
     const admin = request.headers.get("x-case-admin") === "1";
-    if (url.pathname === "/init" && method === "POST") {
+    if (url.pathname === "/init" && method === "POST") {\n      if (!admin) return json({ error: "دسترسی مدیر لازم است." }, 401);
       if (await this.read()) return json({ error: "این کد اتاق قبلاً استفاده شده است." }, 409);
       const body = await request.json();
       const room = { roomCode: body.roomCode, title: body.title, story: body.story, status: "waiting", players: [], suspects: [], clues: [], announcements: [], votes: {}, createdAt: new Date().toISOString() };
@@ -51,7 +51,7 @@ export class CaseRoom {
     }
     const room = await this.read();
     if (!room) return json({ error: "اتاق پیدا نشد." }, 404);
-    if (url.pathname === "/state" && method === "GET") return json({ ...room, votes: undefined });
+    if (url.pathname === "/state" && method === "GET") return json({ ...room, clues: room.clues.filter(c => c.released), votes: undefined });
     if (url.pathname === "/join" && method === "POST") {
       const body = await request.json();
       const nickname = String(body.nickname || "").trim().slice(0, 24);
